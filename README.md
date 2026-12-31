@@ -1,6 +1,6 @@
 # CardSheet — Local Batch Image & AI ID Cropper
 
-A 100% client-side, offline browser studio inspired by batchimagecrop.com for batch cropping photos, auto-framing passport/ID portraits with local AI, and splitting scanned ID card sheets into straightened images.
+A 100% client-side, offline browser studio for batch cropping photos, auto-framing passport/ID portraits with local AI, and splitting scanned ID card sheets into straightened images.
 
 Zero backend, zero cloud uploads, zero build step, and zero external CDN requests — sensitive photos and IDs never leave your computer.
 
