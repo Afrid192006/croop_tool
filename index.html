@@ -157,12 +157,7 @@
   <!-- Mode Switcher Bar (batchimagecrop.com-inspired calm pill navigation) -->
   <nav class="mode-bar-wrap" aria-label="Crop mode">
     <div class="mode-bar" role="tablist">
-      <button type="button" class="mode-pill" role="tab" data-mode="scan" aria-selected="true">
-        <svg class="icon-sm" aria-hidden="true"><use href="#icon-scan"/></svg>
-        <span>Scan Splitter</span>
-        <small>AI Auto-Crop</small>
-      </button>
-      <button type="button" class="mode-pill" role="tab" data-mode="portrait" aria-selected="false">
+      <button type="button" class="mode-pill" role="tab" data-mode="portrait" aria-selected="true">
         <svg class="icon-sm" aria-hidden="true"><use href="#icon-user"/></svg>
         <span>ID / Portrait</span>
         <small>Face AI</small>
@@ -193,113 +188,14 @@
         <button id="sidebar-upload-btn" type="button" class="compact-dropzone">
           <svg class="icon-md" aria-hidden="true"><use href="#icon-upload"/></svg>
           <span class="compact-dropzone-text">
-            <strong>Add images or scans</strong>
+            <strong>Add images</strong>
             <small>JPG, PNG, WebP, BMP, AVIF, TIFF</small>
           </span>
         </button>
       </section>
 
-      <!-- Mode Panel 1: Scan Splitter & Deskew -->
-      <section class="panel mode-panel" data-panel="scan" aria-labelledby="scan-heading">
-        <div class="panel-header">
-          <h2 id="scan-heading" class="panel-title">Scan Splitter</h2>
-          <span id="dirty-indicator" class="dirty-dot" hidden>Unapplied</span>
-        </div>
-
-        <div class="control-group">
-          <label for="detect-method-select" class="control-label">Detection Method</label>
-          <select id="detect-method-select" class="select-control">
-            <option value="auto" selected>Auto (Recommended)</option>
-            <option value="threshold">Threshold (Classic slider)</option>
-            <option value="edges">Edges (White-on-white cards)</option>
-            <option value="adaptive">Adaptive (Uneven light / shadows)</option>
-          </select>
-        </div>
-
-        <div class="control-group">
-          <span class="control-label" id="bg-mode-label">Scanner Background</span>
-          <div class="segmented" role="radiogroup" aria-labelledby="bg-mode-label">
-            <label class="segmented-option">
-              <input type="radio" name="bgMode" value="light" checked>
-              <span>Light / White</span>
-            </label>
-            <label class="segmented-option">
-              <input type="radio" name="bgMode" value="dark">
-              <span>Dark</span>
-            </label>
-          </div>
-        </div>
-
-        <div class="control-group">
-          <div class="control-row">
-            <label for="threshold-slider" class="control-label">Background Threshold</label>
-            <output id="threshold-value" for="threshold-slider" class="control-value tabular">235</output>
-          </div>
-          <input id="threshold-slider" type="range" min="10" max="250" step="1" value="235">
-          <div class="range-hints">
-            <span id="threshold-hint-low">Tighter crop</span>
-            <span id="threshold-hint-high">More sensitive</span>
-          </div>
-        </div>
-
-        <div class="control-group">
-          <div class="control-row">
-            <label for="min-area-slider" class="control-label">Minimum Card Size</label>
-            <output id="min-area-value" for="min-area-slider" class="control-value tabular">1.5%</output>
-          </div>
-          <input id="min-area-slider" type="range" min="0.5" max="40" step="0.5" value="1.5">
-        </div>
-
-        <div class="control-group">
-          <div class="control-row">
-            <label for="padding-slider" class="control-label">Corner Padding</label>
-            <output id="padding-value" for="padding-slider" class="control-value tabular">8 px</output>
-          </div>
-          <input id="padding-slider" type="range" min="0" max="30" step="1" value="8">
-        </div>
-
-        <details class="advanced-details">
-          <summary class="advanced-summary">
-            <span>Max Area Filter</span>
-            <span id="area-summary-text" class="control-value tabular">96%</span>
-            <svg class="icon-xs chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
-          </summary>
-          <div class="advanced-body">
-            <div class="control-group">
-              <div class="control-row">
-                <label for="max-area-slider" class="control-label">Max Page Area</label>
-                <output id="max-area-value" for="max-area-slider" class="control-value tabular">96%</output>
-              </div>
-              <input id="max-area-slider" type="range" min="20" max="98" step="1" value="96">
-            </div>
-          </div>
-        </details>
-
-        <div class="control-group switches-group">
-          <label class="switch-row" for="autorotate-toggle">
-            <span class="switch-text">Auto-rotate portrait cards to landscape</span>
-            <span class="switch-control">
-              <input id="autorotate-toggle" type="checkbox" role="switch" checked>
-              <span class="switch-track" aria-hidden="true"></span>
-            </span>
-          </label>
-          <label class="switch-row" for="mask-toggle">
-            <span class="switch-text">Overlay threshold mask</span>
-            <span class="switch-control">
-              <input id="mask-toggle" type="checkbox" role="switch">
-              <span class="switch-track" aria-hidden="true"></span>
-            </span>
-          </label>
-        </div>
-
-        <button id="reprocess-btn" type="button" class="btn btn-secondary btn-full" disabled>
-          <svg class="icon-sm" aria-hidden="true"><use href="#icon-refresh"/></svg>
-          <span>Re-process Scans</span>
-        </button>
-      </section>
-
-      <!-- Mode Panel 2: AI ID / Portrait Photo Crop -->
-      <section class="panel mode-panel" data-panel="portrait" hidden aria-labelledby="portrait-heading">
+      <!-- Mode Panel 1: AI ID / Portrait Photo Crop -->
+      <section class="panel mode-panel" data-panel="portrait" aria-labelledby="portrait-heading">
         <div class="panel-header">
           <h2 id="portrait-heading" class="panel-title">ID / Portrait AI</h2>
           <span id="portrait-engine-badge" class="panel-tag">Local AI</span>
@@ -560,7 +456,6 @@
           <input id="filename-template-input" type="text" class="input-control mono" value="{name}" spellcheck="false" autocomplete="off">
           <div class="chip-grid chip-grid-tight">
             <button type="button" class="chip-btn" data-tpl="{name}">&lt;name&gt;</button>
-            <button type="button" class="chip-btn" data-tpl="{name}_card_{card}">&lt;scan&gt;_card_01</button>
             <button type="button" class="chip-btn" data-tpl="id_card_{n}">id_card_01</button>
             <button type="button" class="chip-btn" data-tpl="{name}_crop">&lt;name&gt;_crop</button>
           </div>
@@ -598,18 +493,15 @@
           </svg>
         </div>
 
-        <h1 class="empty-title">Batch crop photos &amp; split scanned ID sheets locally</h1>
+        <h1 class="empty-title">Batch crop photos &amp; ID portraits locally</h1>
         <p class="empty-subtitle">
-          Drop images or multi-card scans. Auto-detect &amp; deskew cards, frame passport portraits with local AI, apply uniform/pixel/shape crops, and download as a ZIP.
+          Drop multiple images to auto-frame passport/ID portraits with local AI, apply uniform or individual manual crops, trim by pixel or percentage, or mask to rounded/circle shapes — then download all as a ZIP.
         </p>
 
         <div class="empty-actions">
           <button id="hero-upload-btn" type="button" class="btn btn-primary btn-lg">
             <svg class="icon-sm" aria-hidden="true"><use href="#icon-upload"/></svg>
-            <span>Choose Images or Scans</span>
-          </button>
-          <button id="sample-sheet-btn" type="button" class="btn btn-ghost btn-lg">
-            <span>Try sample ID sheet</span>
+            <span>Choose Images</span>
           </button>
           <button id="sample-portrait-btn" type="button" class="btn btn-ghost btn-lg">
             <span>Try sample portrait</span>
@@ -649,14 +541,6 @@
               <span id="active-scan-meta" class="section-meta tabular"></span>
             </div>
             <div class="surface-header-right">
-              <button id="toggle-mask-btn" type="button" class="btn btn-quiet btn-sm" aria-pressed="false" title="Show binary threshold mask used for card detection">
-                <svg class="icon-xs" aria-hidden="true"><use href="#icon-layers"/></svg>
-                <span>Mask</span>
-              </button>
-              <button id="add-manual-card-btn" type="button" class="btn btn-quiet btn-sm" title="Draw a manual 4-corner card crop on this scan">
-                <svg class="icon-xs" aria-hidden="true"><use href="#icon-plus"/></svg>
-                <span>Manual card</span>
-              </button>
               <button id="collapse-preview-btn" type="button" class="btn btn-quiet btn-sm" aria-expanded="true" aria-controls="scan-preview-body">
                 <svg class="icon-xs" aria-hidden="true"><use href="#icon-eye"/></svg>
                 <span>Hide</span>
@@ -665,10 +549,9 @@
           </div>
           <div id="scan-preview-body" class="scan-preview-body">
             <div class="scan-canvas-wrap">
-              <canvas id="scan-overlay-canvas" aria-label="Original scan with detected card outlines"></canvas>
-              <canvas id="stage-canvas" hidden aria-label="Interactive live crop preview canvas"></canvas>
+              <canvas id="stage-canvas" aria-label="Interactive live crop preview canvas"></canvas>
             </div>
-            <p id="stage-hint" class="scan-preview-hint">Click any outlined card on the scan to fine-tune its four corners.</p>
+            <p id="stage-hint" class="scan-preview-hint">Drag the frame or corners to refine head centering. Dashed box marks the detected face.</p>
           </div>
         </section>
 
@@ -676,28 +559,16 @@
         <section class="cards-section" aria-labelledby="cards-heading">
           <div class="section-bar">
             <div class="section-bar-left">
-              <h2 id="cards-heading" class="section-title">Extracted Outputs</h2>
+              <h2 id="cards-heading" class="section-title">Output Batch Preview</h2>
               <span id="cards-count-label" class="section-meta tabular">0 items</span>
-            </div>
-            <div class="section-bar-right" id="filter-bar">
-              <div class="segmented segmented-compact" role="radiogroup" aria-label="Filter outputs">
-                <label class="segmented-option">
-                  <input type="radio" name="cardFilter" value="all" checked>
-                  <span>All files</span>
-                </label>
-                <label class="segmented-option">
-                  <input type="radio" name="cardFilter" value="active">
-                  <span>Active file</span>
-                </label>
-              </div>
             </div>
           </div>
 
           <div id="cards-grid" class="cards-grid"></div>
 
           <div id="cards-empty-note" class="cards-empty-note" hidden>
-            <p>No cards matched the current detection settings on this view.</p>
-            <p class="muted">Try lowering/raising <strong>Background Threshold</strong>, toggling <strong>Light / Dark</strong> background, or clicking <strong>Manual card</strong> above.</p>
+            <p>No items in the output batch yet.</p>
+            <p class="muted">Upload one or more images above, or click <strong>Undo</strong> if you removed an item.</p>
           </div>
         </section>
       </div>
@@ -708,77 +579,10 @@
   <div id="window-drop-overlay" class="window-drop-overlay" hidden aria-hidden="true">
     <div class="window-drop-inner">
       <svg class="icon-lg" aria-hidden="true"><use href="#icon-upload"/></svg>
-      <p>Drop images or scanned sheets to add</p>
+      <p>Drop images to add</p>
       <small>JPG, PNG, WebP, BMP, AVIF, or TIFF</small>
     </div>
   </div>
-
-  <!-- 4-Corner Perspective Adjustment Modal (native <dialog>) -->
-  <dialog id="corner-dialog" class="corner-dialog" closedby="any" aria-labelledby="editor-title">
-    <div class="dialog-shell">
-      <header class="dialog-header">
-        <div>
-          <h1 id="editor-title" class="dialog-title">Adjust Card Corners</h1>
-          <p id="editor-subtitle" class="dialog-subtitle">Drag the four corner handles to fit the card edges, or use arrow keys when focused.</p>
-        </div>
-        <button id="editor-close-btn" type="button" class="icon-btn" aria-label="Close corner editor">
-          <svg class="icon-md" aria-hidden="true"><use href="#icon-close"/></svg>
-        </button>
-      </header>
-
-      <div class="dialog-body">
-        <div class="editor-stage" id="editor-stage">
-          <canvas id="editor-canvas" aria-label="Interactive corner editor canvas"></canvas>
-          <canvas id="editor-loupe" class="editor-loupe" width="136" height="136" hidden aria-hidden="true"></canvas>
-          <button type="button" class="corner-handle" data-corner="0" aria-label="Top-left corner handle"></button>
-          <button type="button" class="corner-handle" data-corner="1" aria-label="Top-right corner handle"></button>
-          <button type="button" class="corner-handle" data-corner="2" aria-label="Bottom-right corner handle"></button>
-          <button type="button" class="corner-handle" data-corner="3" aria-label="Bottom-left corner handle"></button>
-        </div>
-
-        <aside class="editor-inspector">
-          <div class="editor-preview-box">
-            <span class="editor-section-label">Straightened Preview</span>
-            <div class="editor-preview-frame">
-              <canvas id="editor-preview-canvas" aria-label="Live straightened card preview"></canvas>
-            </div>
-            <span id="editor-preview-dims" class="editor-dims tabular">—</span>
-          </div>
-
-          <div class="editor-controls">
-            <div class="control-group">
-              <div class="control-row">
-                <label for="editor-padding-slider" class="control-label">Padding</label>
-                <output id="editor-padding-value" for="editor-padding-slider" class="control-value tabular">8 px</output>
-              </div>
-              <input id="editor-padding-slider" type="range" min="0" max="30" step="1" value="8">
-            </div>
-
-            <div class="editor-quick-actions">
-              <button id="editor-rotate-btn" type="button" class="btn btn-secondary btn-sm btn-full">
-                <svg class="icon-xs" aria-hidden="true"><use href="#icon-rotate"/></svg>
-                <span>Rotate 90°</span>
-              </button>
-              <button id="editor-reset-btn" type="button" class="btn btn-quiet btn-sm btn-full">
-                <svg class="icon-xs" aria-hidden="true"><use href="#icon-undo"/></svg>
-                <span>Reset</span>
-              </button>
-            </div>
-
-            <p class="editor-tip">Hold <kbd>Shift</kbd> + arrow keys to nudge a focused corner by 10 px.</p>
-          </div>
-        </aside>
-      </div>
-
-      <footer class="dialog-footer">
-        <span id="editor-validation" class="editor-validation" role="alert" hidden></span>
-        <div class="dialog-footer-actions">
-          <button id="editor-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
-          <button id="editor-apply-btn" type="button" class="btn btn-primary" autofocus>Apply Crop</button>
-        </div>
-      </footer>
-    </div>
-  </dialog>
 
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden>
@@ -803,7 +607,6 @@
   <script defer src="js/stage-editor.js"></script>
   <script defer src="js/exporter.js"></script>
   <script defer src="js/sample-generator.js"></script>
-  <script defer src="js/corner-editor.js"></script>
   <script defer src="js/app.js"></script>
 
   <!-- OpenCV.js init config (resolve plain boolean — never window.cv!) -->
