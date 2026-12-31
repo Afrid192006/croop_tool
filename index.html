@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>CardSheet — Local Batch Image &amp; AI ID Cropper</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232e4a3d'/%3E%3Crect x='6' y='9' width='12' height='8' rx='1.5' transform='rotate(-8 12 13)' fill='none' stroke='%23f7f6f3' stroke-width='1.8'/%3E%3Crect x='14' y='15' width='12' height='8' rx='1.5' fill='%23f7f6f3' fill-opacity='0.92'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Inline SVG sprite (offline, zero external requests) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="icon-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 16V4m0 0-4 4m4-4 4 4"/>
+        <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+      </symbol>
+      <symbol id="icon-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/>
+        <path d="M21 3v5h-5"/>
+      </symbol>
+      <symbol id="icon-crop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2v14a2 2 0 0 0 2 2h14"/>
+        <path d="M18 22V8a2 2 0 0 0-2-2H2"/>
+      </symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4v11m0 0-4-4m4 4 4-4"/>
+        <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+      </symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h18"/>
+        <path d="M8 6V4a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 16 4v2"/>
+        <path d="M19 6l-.8 13a2 2 0 0 1-2 1.9H7.8a2 2 0 0 1-2-1.9L5 6"/>
+      </symbol>
+      <symbol id="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/>
+        <path d="M21 3v5h-5"/>
+        <path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/>
+        <path d="M3 21v-5h5"/>
+      </symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14"/>
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.7 7.5 9.8 4.3-1.1 7.5-5.2 7.5-9.8V6L12 3Z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </symbol>
+      <symbol id="icon-zip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 7v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7"/>
+        <path d="M3 7l2-3h14l2 3H3Z"/>
+        <path d="M12 11v5m0 0-2.5-2.5M12 16l2.5-2.5"/>
+      </symbol>
+      <symbol id="icon-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m12 3 9 4.5-9 4.5L3 7.5 12 3Z"/>
+        <path d="m3 12 9 4.5 9-4.5"/>
+        <path d="m3 16.5 9 4.5 9-4.5"/>
+      </symbol>
+      <symbol id="icon-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6"/>
+      </symbol>
+      <symbol id="icon-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 14 4 9l5-5"/>
+        <path d="M4 9h10a6 6 0 0 1 0 12h-3"/>
+      </symbol>
+      <symbol id="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/>
+        <circle cx="12" cy="12" r="2.8"/>
+      </symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8.5" r="3.5"/>
+        <path d="M5 19.5a7 7 0 0 1 14 0"/>
+      </symbol>
+      <symbol id="icon-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
+      </symbol>
+      <symbol id="icon-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="7" width="18" height="10" rx="1.5"/>
+        <path d="M7 7v4M11 7v2.5M15 7v4M19 7v2.5"/>
+      </symbol>
+      <symbol id="icon-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <circle cx="12" cy="12" r="8.5"/>
+      </symbol>
+      <symbol id="icon-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8"/>
+        <path d="M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8"/>
+        <path d="M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16"/>
+        <path d="M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/>
+        <rect x="7.5" y="9" width="9" height="6" rx="1"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <input id="file-input" type="file" multiple accept="image/jpeg,image/png,image/webp,image/bmp,image/avif,image/tiff,.jpg,.jpeg,.png,.webp,.bmp,.avif,.tif,.tiff" hidden>
+
+  <!-- Sticky Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <rect x="3.5" y="6.5" width="13" height="9" rx="2" transform="rotate(-9 10 11)" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>
+            <rect x="10.5" y="12.5" width="14" height="9.5" rx="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">CardSheet</span>
+          <span class="privacy-note">
+            <svg class="icon-sm" aria-hidden="true"><use href="#icon-shield"/></svg>
+            100% local · Never leaves your browser
+          </span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="status-cluster">
+          <div id="opencv-status" class="status-pill is-loading" role="status" aria-live="polite" title="OpenCV.js image &amp; scan engine">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="opencv-status-text">OpenCV…</span>
+          </div>
+          <div id="ai-status" class="status-pill is-loading" role="status" aria-live="polite" title="Client-side AI face detection engine">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="ai-status-text">Face AI…</span>
+          </div>
+        </div>
+
+        <button id="header-export-btn" type="button" class="btn btn-primary" disabled>
+          <svg class="icon-sm" aria-hidden="true"><use href="#icon-zip"/></svg>
+          <span>Download ZIP</span>
+          <span id="header-export-count" class="count-badge" hidden>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Progress Banner -->
+  <section id="progress-banner" class="progress-banner" aria-label="Processing status">
+    <div class="progress-inner">
+      <div class="progress-meta">
+        <span id="progress-label">Initializing local OpenCV.js engine…</span>
+        <div class="progress-right">
+          <span id="progress-detail" class="tabular"></span>
+          <button id="batch-pause-btn" type="button" class="btn btn-quiet btn-xs" hidden>Pause</button>
+          <button id="batch-cancel-btn" type="button" class="btn btn-quiet btn-xs btn-danger-quiet" hidden>Cancel Batch</button>
+        </div>
+      </div>
+      <progress id="progress-bar" aria-labelledby="progress-label"></progress>
+    </div>
+  </section>
+
+  <!-- Mode Switcher Bar (batchimagecrop.com-inspired calm pill navigation) -->
+  <nav class="mode-bar-wrap" aria-label="Crop mode">
+    <div class="mode-bar" role="tablist">
+      <button type="button" class="mode-pill" role="tab" data-mode="scan" aria-selected="true">
+        <svg class="icon-sm" aria-hidden="true"><use href="#icon-scan"/></svg>
+        <span>Scan Splitter</span>
+        <small>AI Auto-Crop</small>
+      </button>
+      <button type="button" class="mode-pill" role="tab" data-mode="portrait" aria-selected="false">
+        <svg class="icon-sm" aria-hidden="true"><use href="#icon-user"/></svg>
+        <span>ID / Portrait</span>
+        <small>Face AI</small>
+      </button>
+      <button type="button" class="mode-pill" role="tab" data-mode="manual" aria-selected="false">
+        <svg class="icon-sm" aria-hidden="true"><use href="#icon-crop"/></svg>
+        <span>Manual Crop</span>
+        <small>Uniform / Single</small>
+      </button>
+      <button type="button" class="mode-pill" role="tab" data-mode="pixel" aria-selected="false">
+        <svg class="icon-sm" aria-hidden="true"><use href="#icon-ruler"/></svg>
+        <span>Pixel / %</span>
+        <small>Exact size</small>
+      </button>
+      <button type="button" class="mode-pill" role="tab" data-mode="shape" aria-selected="false">
+        <svg class="icon-sm" aria-hidden="true"><use href="#icon-circle"/></svg>
+        <span>Shape Crop</span>
+        <small>Round / Circle</small>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Sticky Sidebar -->
+    <aside class="sidebar" aria-label="Mode settings and export controls">
+      <section class="panel upload-panel" id="sidebar-dropzone" aria-label="Upload images">
+        <button id="sidebar-upload-btn" type="button" class="compact-dropzone">
+          <svg class="icon-md" aria-hidden="true"><use href="#icon-upload"/></svg>
+          <span class="compact-dropzone-text">
+            <strong>Add images or scans</strong>
+            <small>JPG, PNG, WebP, BMP, AVIF, TIFF</small>
+          </span>
+        </button>
+      </section>
+
+      <!-- Mode Panel 1: Scan Splitter & Deskew -->
+      <section class="panel mode-panel" data-panel="scan" aria-labelledby="scan-heading">
+        <div class="panel-header">
+          <h2 id="scan-heading" class="panel-title">Scan Splitter</h2>
+          <span id="dirty-indicator" class="dirty-dot" hidden>Unapplied</span>
+        </div>
+
+        <div class="control-group">
+          <label for="detect-method-select" class="control-label">Detection Method</label>
+          <select id="detect-method-select" class="select-control">
+            <option value="auto" selected>Auto (Recommended)</option>
+            <option value="threshold">Threshold (Classic slider)</option>
+            <option value="edges">Edges (White-on-white cards)</option>
+            <option value="adaptive">Adaptive (Uneven light / shadows)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label" id="bg-mode-label">Scanner Background</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="bg-mode-label">
+            <label class="segmented-option">
+              <input type="radio" name="bgMode" value="light" checked>
+              <span>Light / White</span>
+            </label>
+            <label class="segmented-option">
+              <input type="radio" name="bgMode" value="dark">
+              <span>Dark</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <label for="threshold-slider" class="control-label">Background Threshold</label>
+            <output id="threshold-value" for="threshold-slider" class="control-value tabular">235</output>
+          </div>
+          <input id="threshold-slider" type="range" min="10" max="250" step="1" value="235">
+          <div class="range-hints">
+            <span id="threshold-hint-low">Tighter crop</span>
+            <span id="threshold-hint-high">More sensitive</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <label for="min-area-slider" class="control-label">Minimum Card Size</label>
+            <output id="min-area-value" for="min-area-slider" class="control-value tabular">1.5%</output>
+          </div>
+          <input id="min-area-slider" type="range" min="0.5" max="40" step="0.5" value="1.5">
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <label for="padding-slider" class="control-label">Corner Padding</label>
+            <output id="padding-value" for="padding-slider" class="control-value tabular">8 px</output>
+          </div>
+          <input id="padding-slider" type="range" min="0" max="30" step="1" value="8">
+        </div>
+
+        <details class="advanced-details">
+          <summary class="advanced-summary">
+            <span>Max Area Filter</span>
+            <span id="area-summary-text" class="control-value tabular">96%</span>
+            <svg class="icon-xs chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
+          </summary>
+          <div class="advanced-body">
+            <div class="control-group">
+              <div class="control-row">
+                <label for="max-area-slider" class="control-label">Max Page Area</label>
+                <output id="max-area-value" for="max-area-slider" class="control-value tabular">96%</output>
+              </div>
+              <input id="max-area-slider" type="range" min="20" max="98" step="1" value="96">
+            </div>
+          </div>
+        </details>
+
+        <div class="control-group switches-group">
+          <label class="switch-row" for="autorotate-toggle">
+            <span class="switch-text">Auto-rotate portrait cards to landscape</span>
+            <span class="switch-control">
+              <input id="autorotate-toggle" type="checkbox" role="switch" checked>
+              <span class="switch-track" aria-hidden="true"></span>
+            </span>
+          </label>
+          <label class="switch-row" for="mask-toggle">
+            <span class="switch-text">Overlay threshold mask</span>
+            <span class="switch-control">
+              <input id="mask-toggle" type="checkbox" role="switch">
+              <span class="switch-track" aria-hidden="true"></span>
+            </span>
+          </label>
+        </div>
+
+        <button id="reprocess-btn" type="button" class="btn btn-secondary btn-full" disabled>
+          <svg class="icon-sm" aria-hidden="true"><use href="#icon-refresh"/></svg>
+          <span>Re-process Scans</span>
+        </button>
+      </section>
+
+      <!-- Mode Panel 2: AI ID / Portrait Photo Crop -->
+      <section class="panel mode-panel" data-panel="portrait" hidden aria-labelledby="portrait-heading">
+        <div class="panel-header">
+          <h2 id="portrait-heading" class="panel-title">ID / Portrait AI</h2>
+          <span id="portrait-engine-badge" class="panel-tag">Local AI</span>
+        </div>
+
+        <div class="control-group">
+          <label for="portrait-preset-select" class="control-label">Document Preset</label>
+          <select id="portrait-preset-select" class="select-control"></select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <label for="face-zoom-slider" class="control-label">Head Size in Frame</label>
+            <output id="face-zoom-value" for="face-zoom-slider" class="control-value tabular">48%</output>
+          </div>
+          <input id="face-zoom-slider" type="range" min="32" max="72" step="1" value="48">
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <label for="eye-height-slider" class="control-label">Eye Line Position</label>
+            <output id="eye-height-value" for="eye-height-slider" class="control-value tabular">38%</output>
+          </div>
+          <input id="eye-height-slider" type="range" min="26" max="54" step="1" value="38">
+        </div>
+
+        <div class="control-group switches-group">
+          <label class="switch-row" for="portrait-resize-toggle">
+            <span class="switch-text">Resize to standard pixels</span>
+            <span class="switch-control">
+              <input id="portrait-resize-toggle" type="checkbox" role="switch" checked>
+              <span class="switch-track" aria-hidden="true"></span>
+            </span>
+          </label>
+          <label class="switch-row" for="portrait-guides-toggle">
+            <span class="switch-text">Show passport framing guides</span>
+            <span class="switch-control">
+              <input id="portrait-guides-toggle" type="checkbox" role="switch" checked>
+              <span class="switch-track" aria-hidden="true"></span>
+            </span>
+          </label>
+        </div>
+
+        <button id="redetect-faces-btn" type="button" class="btn btn-secondary btn-full" disabled>
+          <svg class="icon-sm" aria-hidden="true"><use href="#icon-refresh"/></svg>
+          <span>Re-frame All Faces</span>
+        </button>
+      </section>
+
+      <!-- Mode Panel 3: Manual / Uniform / Individual Crop -->
+      <section class="panel mode-panel" data-panel="manual" hidden aria-labelledby="manual-heading">
+        <div class="panel-header">
+          <h2 id="manual-heading" class="panel-title">Manual Crop</h2>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label" id="manual-scope-label">Batch Scope</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="manual-scope-label">
+            <label class="segmented-option">
+              <input type="radio" name="manualScope" value="uniform" checked>
+              <span>Uniform (All)</span>
+            </label>
+            <label class="segmented-option">
+              <input type="radio" name="manualScope" value="individual">
+              <span>Individual</span>
+            </label>
+          </div>
+          <p class="control-hint" id="manual-scope-hint">Drag the box on the first image to apply the same crop across your entire batch.</p>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Aspect Ratio</span>
+          <div id="manual-ratio-chips" class="chip-grid"></div>
+        </div>
+
+        <div class="control-group switches-group">
+          <label class="switch-row" for="manual-guides-toggle">
+            <span class="switch-text">Rule-of-thirds guides</span>
+            <span class="switch-control">
+              <input id="manual-guides-toggle" type="checkbox" role="switch" checked>
+              <span class="switch-track" aria-hidden="true"></span>
+            </span>
+          </label>
+        </div>
+
+        <button id="manual-reset-btn" type="button" class="btn btn-secondary btn-full" disabled>
+          <svg class="icon-sm" aria-hidden="true"><use href="#icon-undo"/></svg>
+          <span>Reset Crop Box</span>
+        </button>
+      </section>
+
+      <!-- Mode Panel 4: Pixel & Percentage Crop -->
+      <section class="panel mode-panel" data-panel="pixel" hidden aria-labelledby="pixel-heading">
+        <div class="panel-header">
+          <h2 id="pixel-heading" class="panel-title">Pixel / % Crop</h2>
+        </div>
+
+        <div class="control-group">
+          <div class="segmented" role="radiogroup" aria-label="Crop measurement unit">
+            <label class="segmented-option">
+              <input type="radio" name="pixelSubMode" value="pixels" checked>
+              <span>Exact Pixels</span>
+            </label>
+            <label class="segmented-option">
+              <input type="radio" name="pixelSubMode" value="percent">
+              <span>Trim Edges %</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="pixel-fields-wrap" class="control-group">
+          <div class="dual-inputs">
+            <label class="num-field">
+              <span>Width (px)</span>
+              <input id="pixel-w-input" type="number" min="16" max="8000" step="1" value="600" class="input-control tabular">
+            </label>
+            <label class="num-field">
+              <span>Height (px)</span>
+              <input id="pixel-h-input" type="number" min="16" max="8000" step="1" value="600" class="input-control tabular">
+            </label>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Fit Behavior</span>
+            <div class="segmented" role="radiogroup" aria-label="Fit behavior">
+              <label class="segmented-option">
+                <input type="radio" name="pixelFitMode" value="cover" checked>
+                <span>Crop to Fill</span>
+              </label>
+              <label class="segmented-option">
+                <input type="radio" name="pixelFitMode" value="exact">
+                <span>Exact Box</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Anchor Position</span>
+            <div class="anchor-grid" id="anchor-grid" role="radiogroup" aria-label="Crop anchor position">
+              <button type="button" class="anchor-cell" data-anchor="tl" aria-label="Top left"></button>
+              <button type="button" class="anchor-cell" data-anchor="tc" aria-label="Top center"></button>
+              <button type="button" class="anchor-cell" data-anchor="tr" aria-label="Top right"></button>
+              <button type="button" class="anchor-cell" data-anchor="ml" aria-label="Middle left"></button>
+              <button type="button" class="anchor-cell" data-anchor="mc" aria-checked="true" aria-label="Center"></button>
+              <button type="button" class="anchor-cell" data-anchor="mr" aria-label="Middle right"></button>
+              <button type="button" class="anchor-cell" data-anchor="bl" aria-label="Bottom left"></button>
+              <button type="button" class="anchor-cell" data-anchor="bc" aria-label="Bottom center"></button>
+              <button type="button" class="anchor-cell" data-anchor="br" aria-label="Bottom right"></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="percent-fields-wrap" class="control-group" hidden>
+          <div class="control-row">
+            <span class="control-label">Edge Trim (%)</span>
+            <label class="inline-check">
+              <input id="percent-link-toggle" type="checkbox" checked>
+              <span>Link all</span>
+            </label>
+          </div>
+          <div class="dual-inputs">
+            <label class="num-field">
+              <span>Top %</span>
+              <input id="trim-top-input" type="number" min="0" max="45" step="1" value="5" class="input-control tabular">
+            </label>
+            <label class="num-field">
+              <span>Right %</span>
+              <input id="trim-right-input" type="number" min="0" max="45" step="1" value="5" class="input-control tabular">
+            </label>
+            <label class="num-field">
+              <span>Bottom %</span>
+              <input id="trim-bottom-input" type="number" min="0" max="45" step="1" value="5" class="input-control tabular">
+            </label>
+            <label class="num-field">
+              <span>Left %</span>
+              <input id="trim-left-input" type="number" min="0" max="45" step="1" value="5" class="input-control tabular">
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mode Panel 5: Shape Crop -->
+      <section class="panel mode-panel" data-panel="shape" hidden aria-labelledby="shape-heading">
+        <div class="panel-header">
+          <h2 id="shape-heading" class="panel-title">Shape Crop</h2>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label" id="shape-type-label">Cutout Shape</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="shape-type-label">
+            <label class="segmented-option">
+              <input type="radio" name="shapeType" value="rect">
+              <span>Rect</span>
+            </label>
+            <label class="segmented-option">
+              <input type="radio" name="shapeType" value="rounded" checked>
+              <span>Rounded</span>
+            </label>
+            <label class="segmented-option">
+              <input type="radio" name="shapeType" value="circle">
+              <span>Circle</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="shape-radius-group" class="control-group">
+          <div class="control-row">
+            <label for="shape-radius-slider" class="control-label">Corner Radius</label>
+            <output id="shape-radius-value" for="shape-radius-slider" class="control-value tabular">14%</output>
+          </div>
+          <input id="shape-radius-slider" type="range" min="0" max="50" step="1" value="14">
+        </div>
+
+        <div class="control-group switches-group">
+          <label class="switch-row" for="shape-square-toggle">
+            <span class="switch-text">Lock 1:1 square frame</span>
+            <span class="switch-control">
+              <input id="shape-square-toggle" type="checkbox" role="switch">
+              <span class="switch-track" aria-hidden="true"></span>
+            </span>
+          </label>
+        </div>
+
+        <p id="shape-alpha-note" class="control-hint">
+          Rounded &amp; Circle crops export with real transparency in PNG, WebP, and Original mode.
+        </p>
+      </section>
+
+      <!-- Persistent Export Panel -->
+      <section class="panel" aria-labelledby="export-heading">
+        <div class="panel-header">
+          <h2 id="export-heading" class="panel-title">Export</h2>
+          <span id="sidebar-card-count" class="control-value tabular">0 items</span>
+        </div>
+
+        <div class="control-group">
+          <label for="format-select" class="control-label">Output Format / Extension</label>
+          <select id="format-select" class="select-control">
+            <option value="original">Original (match input)</option>
+            <option value="png" selected>.png — PNG (Lossless / Alpha)</option>
+            <option value="jpg">.jpg — JPEG (Compact)</option>
+            <option value="jpeg">.jpeg — JPEG (Compact)</option>
+            <option value="webp">.webp — WebP (Modern / Alpha)</option>
+            <option value="bmp">.bmp — BMP (Uncompressed)</option>
+          </select>
+        </div>
+
+        <div id="jpg-quality-group" class="control-group" hidden>
+          <div class="control-row">
+            <label id="quality-label" for="quality-slider" class="control-label">JPG Quality</label>
+            <output id="quality-value" for="quality-slider" class="control-value tabular">92%</output>
+          </div>
+          <input id="quality-slider" type="range" min="50" max="100" step="1" value="92">
+        </div>
+
+        <div class="control-group">
+          <label for="filename-template-input" class="control-label">Filename Template</label>
+          <input id="filename-template-input" type="text" class="input-control mono" value="{name}" spellcheck="false" autocomplete="off">
+          <div class="chip-grid chip-grid-tight">
+            <button type="button" class="chip-btn" data-tpl="{name}">&lt;name&gt;</button>
+            <button type="button" class="chip-btn" data-tpl="{name}_card_{card}">&lt;scan&gt;_card_01</button>
+            <button type="button" class="chip-btn" data-tpl="id_card_{n}">id_card_01</button>
+            <button type="button" class="chip-btn" data-tpl="{name}_crop">&lt;name&gt;_crop</button>
+          </div>
+        </div>
+
+        <div class="filename-preview">
+          <span class="filename-label">Preview filename</span>
+          <code id="filename-example">scan_01.png</code>
+        </div>
+
+        <button id="export-zip-btn" type="button" class="btn btn-primary btn-full" disabled>
+          <svg class="icon-sm" aria-hidden="true"><use href="#icon-zip"/></svg>
+          <span>Process &amp; Download ZIP</span>
+        </button>
+      </section>
+    </aside>
+
+    <!-- Main Content Column -->
+    <section class="main-column" aria-label="Workspace and previews">
+      <!-- Empty Dropzone -->
+      <div id="empty-state" class="empty-dropzone" role="region" aria-label="Drop images or scanned ID sheets here">
+        <div class="empty-illustration" aria-hidden="true">
+          <svg viewBox="0 0 184 112" width="170" height="104" fill="none">
+            <rect x="12" y="10" width="90" height="92" rx="6" fill="#ffffff" stroke="#d9d5cc" stroke-width="1.5"/>
+            <rect x="24" y="22" width="44" height="28" rx="3" transform="rotate(-7 46 36)" fill="#e9eeeb" stroke="#2e4a3d" stroke-width="1.4" stroke-dasharray="3 2"/>
+            <rect x="42" y="59" width="44" height="28" rx="3" transform="rotate(5 64 73)" fill="#e9eeeb" stroke="#2e4a3d" stroke-width="1.4" stroke-dasharray="3 2"/>
+            <path d="M106 56h18m0 0-5-5m5 5-5 5" stroke="#858c86" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="130" y="22" width="42" height="27" rx="4" fill="#ffffff" stroke="#2e4a3d" stroke-width="1.5"/>
+            <rect x="137" y="29" width="11" height="12" rx="2" fill="#d3ddd7"/>
+            <line x1="152" y1="32" x2="165" y2="32" stroke="#b5c2ba" stroke-width="2" stroke-linecap="round"/>
+            <line x1="152" y1="38" x2="162" y2="38" stroke="#d3ddd7" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="151" cy="76" r="17" fill="#ffffff" stroke="#2e4a3d" stroke-width="1.5"/>
+            <circle cx="151" cy="72" r="5" fill="#c7d5cd"/>
+            <path d="M141 85a10 8 0 0 1 20 0" fill="#d3ddd7"/>
+          </svg>
+        </div>
+
+        <h1 class="empty-title">Batch crop photos &amp; split scanned ID sheets locally</h1>
+        <p class="empty-subtitle">
+          Drop images or multi-card scans. Auto-detect &amp; deskew cards, frame passport portraits with local AI, apply uniform/pixel/shape crops, and download as a ZIP.
+        </p>
+
+        <div class="empty-actions">
+          <button id="hero-upload-btn" type="button" class="btn btn-primary btn-lg">
+            <svg class="icon-sm" aria-hidden="true"><use href="#icon-upload"/></svg>
+            <span>Choose Images or Scans</span>
+          </button>
+          <button id="sample-sheet-btn" type="button" class="btn btn-ghost btn-lg">
+            <span>Try sample ID sheet</span>
+          </button>
+          <button id="sample-portrait-btn" type="button" class="btn btn-ghost btn-lg">
+            <span>Try sample portrait</span>
+          </button>
+        </div>
+
+        <p class="empty-formats">Supports JPG, PNG, WebP, BMP, AVIF, and TIFF (multi-page) · Zero uploads</p>
+      </div>
+
+      <!-- Loaded Workspace -->
+      <div id="loaded-workspace" class="loaded-workspace" hidden>
+        <!-- Uploaded Files Filmstrip -->
+        <section class="filmstrip-section" aria-label="Uploaded files">
+          <div class="section-bar">
+            <div class="section-bar-left">
+              <h2 class="section-title">Uploaded Files</h2>
+              <span id="scans-count-label" class="section-meta tabular">0 files</span>
+            </div>
+            <div class="section-bar-right">
+              <button id="add-more-btn" type="button" class="btn btn-quiet btn-sm">
+                <svg class="icon-xs" aria-hidden="true"><use href="#icon-plus"/></svg>
+                <span>Add more</span>
+              </button>
+              <button id="clear-all-btn" type="button" class="btn btn-quiet btn-sm">
+                <span>Clear batch</span>
+              </button>
+            </div>
+          </div>
+          <div id="scan-strip" class="scan-strip" role="tablist" aria-label="Select file to inspect"></div>
+        </section>
+
+        <!-- Active Live Crop Stage -->
+        <section class="surface-card scan-preview-section" aria-labelledby="preview-heading">
+          <div class="surface-header">
+            <div class="surface-header-left">
+              <h2 id="preview-heading" class="section-title">Live Crop Preview</h2>
+              <span id="active-scan-meta" class="section-meta tabular"></span>
+            </div>
+            <div class="surface-header-right">
+              <button id="toggle-mask-btn" type="button" class="btn btn-quiet btn-sm" aria-pressed="false" title="Show binary threshold mask used for card detection">
+                <svg class="icon-xs" aria-hidden="true"><use href="#icon-layers"/></svg>
+                <span>Mask</span>
+              </button>
+              <button id="add-manual-card-btn" type="button" class="btn btn-quiet btn-sm" title="Draw a manual 4-corner card crop on this scan">
+                <svg class="icon-xs" aria-hidden="true"><use href="#icon-plus"/></svg>
+                <span>Manual card</span>
+              </button>
+              <button id="collapse-preview-btn" type="button" class="btn btn-quiet btn-sm" aria-expanded="true" aria-controls="scan-preview-body">
+                <svg class="icon-xs" aria-hidden="true"><use href="#icon-eye"/></svg>
+                <span>Hide</span>
+              </button>
+            </div>
+          </div>
+          <div id="scan-preview-body" class="scan-preview-body">
+            <div class="scan-canvas-wrap">
+              <canvas id="scan-overlay-canvas" aria-label="Original scan with detected card outlines"></canvas>
+              <canvas id="stage-canvas" hidden aria-label="Interactive live crop preview canvas"></canvas>
+            </div>
+            <p id="stage-hint" class="scan-preview-hint">Click any outlined card on the scan to fine-tune its four corners.</p>
+          </div>
+        </section>
+
+        <!-- Output Review Grid -->
+        <section class="cards-section" aria-labelledby="cards-heading">
+          <div class="section-bar">
+            <div class="section-bar-left">
+              <h2 id="cards-heading" class="section-title">Extracted Outputs</h2>
+              <span id="cards-count-label" class="section-meta tabular">0 items</span>
+            </div>
+            <div class="section-bar-right" id="filter-bar">
+              <div class="segmented segmented-compact" role="radiogroup" aria-label="Filter outputs">
+                <label class="segmented-option">
+                  <input type="radio" name="cardFilter" value="all" checked>
+                  <span>All files</span>
+                </label>
+                <label class="segmented-option">
+                  <input type="radio" name="cardFilter" value="active">
+                  <span>Active file</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div id="cards-grid" class="cards-grid"></div>
+
+          <div id="cards-empty-note" class="cards-empty-note" hidden>
+            <p>No cards matched the current detection settings on this view.</p>
+            <p class="muted">Try lowering/raising <strong>Background Threshold</strong>, toggling <strong>Light / Dark</strong> background, or clicking <strong>Manual card</strong> above.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Window Drop Overlay -->
+  <div id="window-drop-overlay" class="window-drop-overlay" hidden aria-hidden="true">
+    <div class="window-drop-inner">
+      <svg class="icon-lg" aria-hidden="true"><use href="#icon-upload"/></svg>
+      <p>Drop images or scanned sheets to add</p>
+      <small>JPG, PNG, WebP, BMP, AVIF, or TIFF</small>
+    </div>
+  </div>
+
+  <!-- 4-Corner Perspective Adjustment Modal (native <dialog>) -->
+  <dialog id="corner-dialog" class="corner-dialog" closedby="any" aria-labelledby="editor-title">
+    <div class="dialog-shell">
+      <header class="dialog-header">
+        <div>
+          <h1 id="editor-title" class="dialog-title">Adjust Card Corners</h1>
+          <p id="editor-subtitle" class="dialog-subtitle">Drag the four corner handles to fit the card edges, or use arrow keys when focused.</p>
+        </div>
+        <button id="editor-close-btn" type="button" class="icon-btn" aria-label="Close corner editor">
+          <svg class="icon-md" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </header>
+
+      <div class="dialog-body">
+        <div class="editor-stage" id="editor-stage">
+          <canvas id="editor-canvas" aria-label="Interactive corner editor canvas"></canvas>
+          <canvas id="editor-loupe" class="editor-loupe" width="136" height="136" hidden aria-hidden="true"></canvas>
+          <button type="button" class="corner-handle" data-corner="0" aria-label="Top-left corner handle"></button>
+          <button type="button" class="corner-handle" data-corner="1" aria-label="Top-right corner handle"></button>
+          <button type="button" class="corner-handle" data-corner="2" aria-label="Bottom-right corner handle"></button>
+          <button type="button" class="corner-handle" data-corner="3" aria-label="Bottom-left corner handle"></button>
+        </div>
+
+        <aside class="editor-inspector">
+          <div class="editor-preview-box">
+            <span class="editor-section-label">Straightened Preview</span>
+            <div class="editor-preview-frame">
+              <canvas id="editor-preview-canvas" aria-label="Live straightened card preview"></canvas>
+            </div>
+            <span id="editor-preview-dims" class="editor-dims tabular">—</span>
+          </div>
+
+          <div class="editor-controls">
+            <div class="control-group">
+              <div class="control-row">
+                <label for="editor-padding-slider" class="control-label">Padding</label>
+                <output id="editor-padding-value" for="editor-padding-slider" class="control-value tabular">8 px</output>
+              </div>
+              <input id="editor-padding-slider" type="range" min="0" max="30" step="1" value="8">
+            </div>
+
+            <div class="editor-quick-actions">
+              <button id="editor-rotate-btn" type="button" class="btn btn-secondary btn-sm btn-full">
+                <svg class="icon-xs" aria-hidden="true"><use href="#icon-rotate"/></svg>
+                <span>Rotate 90°</span>
+              </button>
+              <button id="editor-reset-btn" type="button" class="btn btn-quiet btn-sm btn-full">
+                <svg class="icon-xs" aria-hidden="true"><use href="#icon-undo"/></svg>
+                <span>Reset</span>
+              </button>
+            </div>
+
+            <p class="editor-tip">Hold <kbd>Shift</kbd> + arrow keys to nudge a focused corner by 10 px.</p>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="dialog-footer">
+        <span id="editor-validation" class="editor-validation" role="alert" hidden></span>
+        <div class="dialog-footer-actions">
+          <button id="editor-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+          <button id="editor-apply-btn" type="button" class="btn btn-primary" autofocus>Apply Crop</button>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-message"></span>
+    <button id="toast-action-btn" type="button" class="toast-action" hidden>Undo</button>
+    <button id="toast-close-btn" type="button" class="icon-btn icon-btn-sm" aria-label="Dismiss notification">
+      <svg class="icon-xs" aria-hidden="true"><use href="#icon-close"/></svg>
+    </button>
+  </div>
+
+  <!-- Local vendored libraries (100% offline, zero external requests) -->
+  <script defer src="vendor/pako_inflate.min.js"></script>
+  <script defer src="vendor/UTIF.js"></script>
+  <script defer src="vendor/jszip.min.js"></script>
+  <script defer src="vendor/haarcascade_frontalface_default.js"></script>
+
+  <!-- Application modules -->
+  <script defer src="js/image-loader.js"></script>
+  <script defer src="js/detector.js"></script>
+  <script defer src="js/face-detector.js"></script>
+  <script defer src="js/crop-engines.js"></script>
+  <script defer src="js/stage-editor.js"></script>
+  <script defer src="js/exporter.js"></script>
+  <script defer src="js/sample-generator.js"></script>
+  <script defer src="js/corner-editor.js"></script>
+  <script defer src="js/app.js"></script>
+
+  <!-- OpenCV.js init config (resolve plain boolean — never window.cv!) -->
+  <script>
+    window.__cvRuntimeReady = false;
+    window.__cvReadyPromise = new Promise(function (resolve, reject) {
+      window.__resolveCvReady = resolve;
+      window.__rejectCvReady = reject;
+    });
+    window.Module = {
+      onRuntimeInitialized: function () {
+        window.__cvRuntimeReady = true;
+        if (window.__resolveCvReady) window.__resolveCvReady(true);
+      }
+    };
+  </script>
+  <script async src="vendor/opencv.js" onerror="window.__rejectCvReady && window.__rejectCvReady(new Error('Failed to load vendor/opencv.js'))"></script>
+</body>
+</html>

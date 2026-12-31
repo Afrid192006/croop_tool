@@ -1,0 +1,10 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
+
+# Optional local tooling
+node_modules/
